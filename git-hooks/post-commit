@@ -1,0 +1,37 @@
+#!/bin/zsh
+# Global Git post-commit hook for mc-toast (preserves any repo-local post-commit hook)
+
+GIT_DIR_LOCAL=$(git rev-parse --git-dir 2>/dev/null)
+if [[ -n "$GIT_DIR_LOCAL" && -x "$GIT_DIR_LOCAL/hooks/post-commit" ]]; then
+  "$GIT_DIR_LOCAL/hooks/post-commit" "$@" || exit $?
+fi
+
+TOAST_BIN="${MC_TOAST_BIN:-$(command -v mc-toast || echo "$HOME/.local/bin/mc-toast")}"
+[[ -x "$TOAST_BIN" ]] || exit 0
+
+REPO_NAME=$(basename "$(git rev-parse --show-toplevel 2>/dev/null)" 2>/dev/null || echo "repo")
+SUBJECT=$(git log -1 --pretty=%s 2>/dev/null | LC_ALL=C tr -cd '\40-\176')
+if [[ -z "$SUBJECT" ]]; then
+  SUBJECT=$(git rev-parse --short HEAD 2>/dev/null)
+fi
+DESC="${REPO_NAME}: ${SUBJECT}"
+if (( ${#DESC} > 36 )); then
+  DESC="${DESC:0:33}..."
+fi
+
+TODAY=$(date +%Y-%m-%d)
+COUNT_FILE="/tmp/mc-toast-commits-${TODAY}.count"
+COUNT=0
+if [[ -f "$COUNT_FILE" ]]; then
+  COUNT=$(cat "$COUNT_FILE" 2>/dev/null || echo 0)
+fi
+COUNT=$((COUNT + 1))
+echo "$COUNT" > "$COUNT_FILE"
+
+if [[ $COUNT -eq 5 || $COUNT -eq 10 || $COUNT -eq 20 ]]; then
+  "$TOAST_BIN" --epic --icon nether_star --title "Commit Spree!" --desc "${COUNT} commits today · ${REPO_NAME}" >/dev/null 2>&1 || true
+else
+  "$TOAST_BIN" --style normal --icon writable_book --color yellow --title "World Saved!" --desc "$DESC" >/dev/null 2>&1 || true
+fi
+
+exit 0

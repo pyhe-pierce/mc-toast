@@ -1,0 +1,27 @@
+#!/bin/zsh
+# mc-run — Wrap any shell command and pop a Minecraft Achievement / Error toast on completion
+if [[ $# -eq 0 ]]; then
+  echo "Usage: mc-run <command> [args...]"
+  echo "Example: mc-run npm run build"
+  exit 1
+fi
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+TOAST_BIN="${MC_TOAST_BIN:-$(command -v mc-toast || echo "$SCRIPT_DIR/mc-toast")}"
+LABEL="$*"
+if (( ${#LABEL} > 26 )); then
+  LABEL="${LABEL:0:23}..."
+fi
+
+START_TS=$(python3 -c 'import time; print(time.monotonic())')
+"$@"
+RC=$?
+ELAPSED=$(python3 -c "import time; d = max(0.0, time.monotonic() - $START_TS); print(f'{int(d//60)}m {int(d%60)}s' if d >= 60 else f'{d:.1f}s')")
+
+if [[ $RC -eq 0 ]]; then
+  "$TOAST_BIN" --success --icon diamond --title "Crafting Complete!" --desc "${LABEL} (${ELAPSED})" >/dev/null 2>&1 || true
+else
+  "$TOAST_BIN" --error --icon barrier --title "Crafting Failed!" --desc "${LABEL} · exit ${RC} (${ELAPSED})" >/dev/null 2>&1 || true
+fi
+
+exit $RC

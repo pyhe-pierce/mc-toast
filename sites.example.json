@@ -1,0 +1,24 @@
+[
+  {
+    "id": "github-pulls",
+    "match": "github.com/pulls",
+    "title": "Code Review Arena",
+    "desc": "Time to review Pull Requests",
+    "icon": "golden_sword",
+    "color": "yellow",
+    "style": "normal",
+    "cooldownSeconds": 60,
+    "ttl": 6
+  },
+  {
+    "id": "hacker-news",
+    "match": "news.ycombinator.com",
+    "title": "Side Quest Started",
+    "desc": "Browsing Hacker News",
+    "icon": "compass",
+    "color": "gold",
+    "style": "gold",
+    "cooldownSeconds": 120,
+    "ttl": 6
+  }
+]
