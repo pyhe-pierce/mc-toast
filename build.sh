@@ -46,6 +46,7 @@ swiftc -swift-version 5 -O \
   Sources/SystemWatcher.swift \
   Sources/DailyWatcher.swift \
   Sources/BrowserWatcher.swift \
+  Sources/ExtraWatcher.swift \
   Sources/main.swift \
   -o "$APP_DIR/MacOS/MCToast"
 

@@ -102,6 +102,7 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
         SystemWatcher.shared.start()
         DailyWatcher.shared.start()
         BrowserWatcher.shared.start()
+        ExtraWatcher.shared.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -124,6 +125,8 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
                 DailyWatcher.shared.setEnabled(payload.enabled ?? true)
             case "browserwatch":
                 BrowserWatcher.shared.setEnabled(payload.enabled ?? true)
+            case "extrawatch":
+                ExtraWatcher.shared.setEnabled(payload.enabled ?? true)
             case "clear":
                 ToastManager.shared.dismissAll()
             case "quit":
@@ -277,6 +280,7 @@ func printHelp() {
           --sys-watch on|off   Toggle battery/audio/display/drive HUD (default: on)
           --daily-watch on|off Toggle downloads/trash/wake triggers (default: on)
           --browser-watch on|off Toggle Chrome site triggers (~/.config/mc-toast/sites.json)
+          --extra-watch on|off   Toggle crash/thermal/memory/disk/theme/devport triggers (default: on)
           --test-offline       Preview the network disconnect error popup
           --list-icons         List all 36 built-in 16x16 icons
           --ping               Check whether the background overlay daemon is running
@@ -391,6 +395,9 @@ while idx < args.count {
         payload.enabled = (idx < args.count) ? ["on","true","1","yes"].contains(args[idx].lowercased()) : true
     case "--browser-watch":
         idx += 1; payload.action = "browserwatch"
+        payload.enabled = (idx < args.count) ? ["on","true","1","yes"].contains(args[idx].lowercased()) : true
+    case "--extra-watch":
+        idx += 1; payload.action = "extrawatch"
         payload.enabled = (idx < args.count) ? ["on","true","1","yes"].contains(args[idx].lowercased()) : true
     case "--test-offline":
         payload.action = "show"

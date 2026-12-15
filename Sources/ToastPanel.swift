@@ -2,7 +2,7 @@ import AppKit
 import QuartzCore
 
 struct ToastPayload: Codable {
-    var action: String?   // "show" (default), "clear", "quit", "ping", "netwatch", "syswatch", "dailywatch", "browserwatch"
+    var action: String?   // "show" (default), "clear", "quit", "ping", "netwatch", "syswatch", "dailywatch", "browserwatch", "extrawatch"
     var title: String?
     var desc: String?
     var icon: String?

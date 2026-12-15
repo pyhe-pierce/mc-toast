@@ -83,9 +83,10 @@ mc-toast --browser-watch on|off # Toggle Chrome site rules
 | :--- | :--- |
 | **Network & VPN** | Wi-Fi / Ethernet drop (`NWPathMonitor`, 1.2s debounce), upstream internet dead (dual TCP probe `1.1.1.1:53` + `223.5.5.5:53`), reconnect (`Back Online!`), VPN tunnel toggle (`Entered The Nether` ↔ `Back to Overworld`). |
 | **Hardware HUD** | Battery health via `IOKit` (`Low Health!` ≤20%, `Critical Health!` ≤10%, `Charging`, `Full HP Restored!` at 100%), Bluetooth/audio gear via `CoreAudio` (`Equipped!`), external displays (`New Dimension!`), removable USB drives (`Loot Found!`). |
-| **Daily RPG** | `~/Downloads` completed (`Loot Acquired!` with extension-matched icon), `~/.Trash` emptied (`Into the Void!` with Lava Bucket — requires Full Disk Access for `MCToast.app`), sleep/wake (`Respawned!` after ≥3h sleep). |
+| **Daily RPG** | `~/Downloads` completed (`Loot Acquired!` with extension-matched icon), `~/.Trash` emptied (`Into the Void!` with Lava Bucket — requires Full Disk Access for `MCToast.app`), sleep/wake (`Respawned!` after ≥3h sleep), midnight survival day counter (`New Day · Day XXX`). |
+| **System Health & OS** | App crash reporter via `DiagnosticReports` (`Wasted! · <App> crashed`), thermal throttling (`Hot Stuff!` ↔ `Cooled Down!`), critical memory pressure (`Inventory Full!`), low disk space <15 GB (`No Room Left!`), macOS Dark/Light Mode switch (`Night Falls` ↔ `Dawn Breaks`). |
 | **Chrome Site Rules** | Optional custom URL triggers via `~/.config/mc-toast/sites.json` (see `sites.example.json`, hot-reloaded on edit, 0% CPU when Chrome is not frontmost). |
-| **Dev & Git** | `mc-run <cmd>` build/deploy wrapper + optional global `post-commit` Git hook (`World Saved!` & daily `Commit Spree!` at 5/10/20 commits). |
+| **Dev & Git** | Local dev server port auto-detect for `3000/5173/8000/8080/8787` (`Portal Opened!`), `mc-run <cmd>` build/deploy wrapper, and optional global `post-commit` Git hook (`World Saved!` & daily `Commit Spree!` at 5/10/20 commits). |
 
 ## Using with AI Coding Agents
 
