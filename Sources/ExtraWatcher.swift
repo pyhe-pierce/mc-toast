@@ -91,14 +91,38 @@ final class ExtraWatcher {
         knownCrashes = currentSet
         guard enabled else { return }
 
+        let ignoredPrefixes = ["excuserfault", "excresource", "jetsam", "analytics", "stacks", "retired", "panic", "sysdiagnose", "com.apple.", "mdworker", "spotlight", "cloudd", "bird", "cfprefsd", "diagnostic"]
+        let ignoredSubstrings = ["viewservice", "xpcservice", "helper", "daemon", "agent", "extension", "service"]
+
         for name in added.sorted() {
             let lower = name.lowercased()
             guard lower.hasSuffix(".ips") || lower.hasSuffix(".crash") else { continue }
-            if lower.hasPrefix(".") || lower.contains("analytics") || lower.contains("jetsam") || lower.contains("stacks") { continue }
+            if lower.hasPrefix(".") { continue }
+            if ignoredPrefixes.contains(where: { lower.hasPrefix($0) || lower.contains($0) }) { continue }
 
-            // Filename pattern: "AppName-2026-12-15-074900.ips"
-            let appName = name.components(separatedBy: "-").first ?? name
-            let cleanApp = String(appName.unicodeScalars.filter { $0.value >= 32 && $0.value <= 126 })
+            let fullPath = (crashDir as NSString).appendingPathComponent(name)
+            var displayApp = name.components(separatedBy: "-").first ?? name
+
+            // For macOS IPS v2 files, parse the JSON header (first line) and ONLY report true crashes (bug_type == "309")
+            if lower.hasSuffix(".ips"),
+               let content = try? String(contentsOfFile: fullPath, encoding: .utf8),
+               let firstLine = content.components(separatedBy: .newlines).first,
+               let headerData = firstLine.data(using: .utf8),
+               let header = try? JSONSerialization.jsonObject(with: headerData) as? [String: Any] {
+                if let bugType = header["bug_type"] as? String, bugType != "309" {
+                    continue // Skip non-crash diagnostics (ExcUserFault, ExcResource, etc.)
+                }
+                if let appName = header["app_name"] as? String, !appName.isEmpty {
+                    displayApp = appName
+                }
+            }
+
+            let lowerApp = displayApp.lowercased()
+            if ignoredSubstrings.contains(where: { lowerApp.contains($0) }) { continue }
+            // Skip lowercase unix daemons ending in 'd' (e.g. nsurlsessiond, coreaudiod)
+            if displayApp == lowerApp && displayApp.hasSuffix("d") && displayApp.count > 4 { continue }
+
+            let cleanApp = String(displayApp.unicodeScalars.filter { $0.value >= 32 && $0.value <= 126 })
             let label = cleanApp.isEmpty ? "An app" : String(cleanApp.prefix(22))
             mcLog("EXTRAWATCH CRASH file='\(name)' app='\(label)'")
 
